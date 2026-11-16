@@ -688,3 +688,75 @@ export function EncastraloPreview({ scale = 1, lang = "es" }: EncastraloPreviewP
     </Box>
   );
 }
+
+// Foto estática (no la animación real de embocaloReact: acá no hay timers,
+// solo el frame final) de la grilla hexagonal con la palabra "SOL" ya
+// resaltada en rojo — mismo criterio que el resto de los previews, datos
+// de ejemplo fijos, nada importado del otro repo.
+const EMBOCALO_GRID: (string | null)[][] = [
+  ["R", "A", "I", "R", "S", "T"],
+  ["J", "E", "N", "J", "M", "D"],
+  ["Z", "Q", "W", "X", "Y", "K"],
+  ["P", "S", "O", "L", "A", "B"],
+];
+const EMBOCALO_WORD_ROW = 3;
+const EMBOCALO_WORD_COLS = [1, 2, 3];
+
+export function EmbocaloPreview({ scale = 1 }: ScaleProps) {
+  // 6 columnas (+ el corrimiento de media celda de la fila impar) es más
+  // ancho que las grillas de 4-5 del resto de los previews — con el mismo
+  // tamaño base que esas, se recortaba contra el borde del recuadro
+  // (overflow:hidden en el wrapper de Home.tsx). 20px entra con margen.
+  const cell = 20 * scale;
+  const gap = cell * 0.12;
+  const shooterGap = cell * 0.9;
+
+  return (
+    // alignSelf:"flex-start": el wrapper de Home.tsx centra verticalmente
+    // por default (alignItems:"center") — acá se pidió arriba, no al medio.
+    <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", alignSelf: "flex-start", width: "100%" }}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: `${gap}px`, alignItems: "center" }}>
+        {EMBOCALO_GRID.map((row, r) => (
+          <Box key={r} sx={{ display: "flex", gap: `${gap}px`, ml: r % 2 === 1 ? `${cell / 2}px` : 0 }}>
+            {row.map((letter, c) => {
+              const selected = r === EMBOCALO_WORD_ROW && EMBOCALO_WORD_COLS.includes(c);
+              return (
+                <Box
+                  key={c}
+                  sx={{
+                    width: cell, height: cell, borderRadius: "50%",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    fontWeight: 800, fontSize: cell * 0.42,
+                    backgroundColor: selected ? ACCENT : "#fff",
+                    color: selected ? "#fff" : ACCENT,
+                    boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                  }}
+                >
+                  {letter}
+                </Box>
+              );
+            })}
+          </Box>
+        ))}
+      </Box>
+
+      {/* Burbuja + flecha del disparador, como en el juego real — sin
+          esto la foto era solo el tablero, sin ningún indicio de que se
+          dispara desde abajo. */}
+      <Box sx={{ mt: `${shooterGap}px`, display: "flex", flexDirection: "column", alignItems: "center", gap: `${gap}px` }}>
+        <Typography component="span" sx={{ color: ACCENT, fontSize: cell * 0.55, lineHeight: 1 }}>
+          ↑
+        </Typography>
+        <Box sx={{
+          width: cell, height: cell, borderRadius: "50%",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          fontWeight: 800, fontSize: cell * 0.42,
+          backgroundColor: "#fff", color: ACCENT,
+          boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+        }}>
+          T
+        </Box>
+      </Box>
+    </Box>
+  );
+}

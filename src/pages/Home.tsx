@@ -19,6 +19,7 @@ import {
   EmojionadoPreview,
   ViborealoPreview,
   EncastraloPreview,
+  EmbocaloPreview,
 } from "../components/GamePreviews";
 
 // es/en/pt — mismo alcance que el resto del hub (adFallbackCopy.ts,
@@ -62,6 +63,7 @@ const FEATURED_PRIORITY = [
   "Enganchalo",
   "Emojionado",
   "Tuttifrutalo",
+  "Embocalo",
 ];
 
 // Índice del juego destacado, rotando una vez por semana. Es determinístico
@@ -171,6 +173,16 @@ function buildGames(scale: number, lang: SupportedLanguage): GameEntry[] {
       ),
       url: "https://encastralo.com?from=boludeando",
       preview: <EncastraloPreview scale={scale} lang={lang} />,
+    },
+    {
+      name: "Embocalo",
+      description: d(
+        "Un bubble-shooter: apuntá y disparale a la grilla hexagonal con frutas, números o letras antes de que el techo te alcance.",
+        "A bubble shooter: aim and shoot at the hexagonal grid with fruits, numbers, or letters before the ceiling reaches you.",
+        "Um bubble-shooter: mire e atire na grade hexagonal com frutas, números ou letras antes que o teto te alcance.",
+      ),
+      url: "https://embocalo.com?from=boludeando",
+      preview: <EmbocaloPreview scale={scale} />,
     },
   ];
 }
