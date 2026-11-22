@@ -694,12 +694,11 @@ export function EncastraloPreview({ scale = 1, lang = "es" }: EncastraloPreviewP
 // resaltada en rojo — mismo criterio que el resto de los previews, datos
 // de ejemplo fijos, nada importado del otro repo.
 const EMBOCALO_GRID: (string | null)[][] = [
-  ["R", "A", "I", "R", "S", "T"],
   ["J", "E", "N", "J", "M", "D"],
   ["Z", "Q", "W", "X", "Y", "K"],
   ["P", "S", "O", "L", "A", "B"],
 ];
-const EMBOCALO_WORD_ROW = 3;
+const EMBOCALO_WORD_ROW = 2;
 const EMBOCALO_WORD_COLS = [1, 2, 3];
 
 export function EmbocaloPreview({ scale = 1 }: ScaleProps) {
@@ -709,12 +708,17 @@ export function EmbocaloPreview({ scale = 1 }: ScaleProps) {
   // (overflow:hidden en el wrapper de Home.tsx). 20px entra con margen.
   const cell = 20 * scale;
   const gap = cell * 0.12;
-  const shooterGap = cell * 0.9;
 
   return (
-    // alignSelf:"flex-start": el wrapper de Home.tsx centra verticalmente
-    // por default (alignItems:"center") — acá se pidió arriba, no al medio.
-    <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", alignSelf: "flex-start", width: "100%" }}>
+    // height:"100%" + justifyContent:"space-between": antes la grilla y el
+    // disparador quedaban apilados con un margen fijo entre ellos, así que
+    // la distancia real hasta el borde de abajo variaba según cuánto
+    // espacio sobrante dejara el recuadro cuadrado del wrapper (quedaba
+    // pegado en unos tamaños, lejísimos en otros). Llenando el alto
+    // disponible y empujando cada bloque a un extremo, el hueco entre el
+    // disparador y el borde inferior de la card gris queda fijo en los 4px
+    // de mb de abajo, sin importar cuánto mida el cuadrado por breakpoint.
+    <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between", height: "100%", width: "100%" }}>
       <Box sx={{ display: "flex", flexDirection: "column", gap: `${gap}px`, alignItems: "center" }}>
         {EMBOCALO_GRID.map((row, r) => (
           <Box key={r} sx={{ display: "flex", gap: `${gap}px`, ml: r % 2 === 1 ? `${cell / 2}px` : 0 }}>
@@ -742,8 +746,10 @@ export function EmbocaloPreview({ scale = 1 }: ScaleProps) {
 
       {/* Burbuja + flecha del disparador, como en el juego real — sin
           esto la foto era solo el tablero, sin ningún indicio de que se
-          dispara desde abajo. */}
-      <Box sx={{ mt: `${shooterGap}px`, display: "flex", flexDirection: "column", alignItems: "center", gap: `${gap}px` }}>
+          dispara desde abajo. mb:"4px" fijo: el pedido explícito era que
+          quede a 4px del borde inferior de la card gris, ni pegado ni con
+          un hueco grande. */}
+      <Box sx={{ mb: "4px", display: "flex", flexDirection: "column", alignItems: "center", gap: `${gap}px` }}>
         <Typography component="span" sx={{ color: ACCENT, fontSize: cell * 0.55, lineHeight: 1 }}>
           ↑
         </Typography>
