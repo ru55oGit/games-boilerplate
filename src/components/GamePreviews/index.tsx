@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { SupportedLanguage } from "../../i18n/translations";
@@ -762,6 +762,192 @@ export function EmbocaloPreview({ scale = 1 }: ScaleProps) {
         }}>
           T
         </Box>
+      </Box>
+    </Box>
+  );
+}
+
+// Foto estática (sin timers, mismo criterio que EmbocaloPreview de arriba)
+// del marco biselado rojo/blanco de minadosReact: header (contador +
+// carita + vidas) y grilla comparten un solo panel, como en el juego real
+// ("unido a la grilla" — ver MinesweeperHeader/index.tsx ahí). Celdas
+// ocultas en rojo, unas pocas reveladas con su número de letras vecinas,
+// una reclamada con bandera (verde) y una pisada por error (bomba,
+// colorada brillante) — y abajo, la carta de la palabra ya encontrada
+// (mismo look que ClueLetterSlots del juego real). Mina/bandera/carita
+// dibujadas a mano (SVG inline), no emoji — mismo criterio que
+// MineIcon.tsx/ClassicFlagIcon.tsx/SmileyIcon.tsx del juego real: un
+// emoji cae a un glifo irreconocible en dispositivos sin fuente de color.
+const MINADOS_HIDDEN = "#e74c3c";
+const MINADOS_REVEALED = "#ffffff";
+const MINADOS_FOUND = "#a6f184";
+const MINADOS_EXPLODED = "#ff3c3c";
+const MINADOS_BEVEL_LIGHT = "#ffffff";
+const MINADOS_BEVEL_DARK = "#a83228";
+const MINADOS_NUMBER_COLORS: Record<number, string> = { 1: "#1565c0", 2: "#2e7d32", 3: "#c62828" };
+
+type MinadosCell = { kind: "hidden" | "revealed" | "found" | "exploded"; value?: number };
+
+const MINADOS_GRID: MinadosCell[][] = [
+  [{ kind: "hidden" }, { kind: "hidden" }, { kind: "revealed", value: 1 }, { kind: "hidden" }, { kind: "hidden" }],
+  [{ kind: "hidden" }, { kind: "found" }, { kind: "revealed", value: 2 }, { kind: "revealed", value: 1 }, { kind: "hidden" }],
+  [{ kind: "revealed", value: 1 }, { kind: "revealed", value: 1 }, { kind: "exploded" }, { kind: "hidden" }, { kind: "hidden" }],
+  [{ kind: "hidden" }, { kind: "hidden" }, { kind: "hidden" }, { kind: "hidden" }, { kind: "hidden" }],
+  [{ kind: "hidden" }, { kind: "hidden" }, { kind: "hidden" }, { kind: "hidden" }, { kind: "hidden" }],
+];
+
+function MinadosMineIcon({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24">
+      <g stroke="#000" strokeWidth="1.6" strokeLinecap="round">
+        <line x1="12" y1="2.5" x2="12" y2="21.5" />
+        <line x1="2.5" y1="12" x2="21.5" y2="12" />
+        <line x1="5.5" y1="5.5" x2="18.5" y2="18.5" />
+        <line x1="18.5" y1="5.5" x2="5.5" y2="18.5" />
+      </g>
+      <circle cx="12" cy="12" r="6" fill="#000" />
+      <circle cx="9.7" cy="9.7" r="1.3" fill="#fff" />
+    </svg>
+  );
+}
+
+function MinadosFlagIcon({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24">
+      <rect x="10.25" y="3" width="1.5" height="15" fill="#000" />
+      <path d="M11.75 4 L19 7.5 L11.75 11 Z" fill="#d32f2f" />
+      <rect x="7" y="18" width="9" height="2" fill="#000" />
+    </svg>
+  );
+}
+
+function MinadosSmileyIcon({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="#ffd500" stroke="#000" strokeWidth="1.2" />
+      <circle cx="8.3" cy="9.5" r="1.3" fill="#000" />
+      <circle cx="15.7" cy="9.5" r="1.3" fill="#000" />
+      <path d="M7.5 14.5C8.5 17 15.5 17 16.5 14.5" stroke="#000" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function MinadosHeartIcon({ size, filled }: { size: number; filled: boolean }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24">
+      <path
+        d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+        fill={filled ? "#ff3b3b" : "#5a2020"}
+      />
+    </svg>
+  );
+}
+
+function MinadosLedScreen({ children }: { children: ReactNode }) {
+  return (
+    <Box
+      sx={{
+        display: "flex", alignItems: "center", justifyContent: "center", gap: "2px",
+        boxSizing: "border-box",
+        backgroundColor: "#200000",
+        border: "1px solid",
+        borderTopColor: "#7b7b7b", borderLeftColor: "#7b7b7b",
+        borderRightColor: "#ffffff", borderBottomColor: "#ffffff",
+        px: "3px", height: "100%",
+      }}
+    >
+      {children}
+    </Box>
+  );
+}
+
+export function MinadosPreview({ scale = 1 }: ScaleProps) {
+  // Más chico que el resto de los previews (16 vs los ~20-22 habituales)
+  // — pedido real: "achica los cuadrados de la grilla".
+  const cell = 16 * scale;
+  const gap = cell * 0.08;
+  const headerHeight = cell * 1.1;
+
+  return (
+    <Box
+      sx={{
+        display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between",
+        height: "100%", width: "100%",
+      }}
+    >
+      <Box sx={{ backgroundColor: MINADOS_HIDDEN, border: "2px solid", borderTopColor: MINADOS_BEVEL_LIGHT, borderLeftColor: MINADOS_BEVEL_LIGHT, borderRightColor: MINADOS_BEVEL_DARK, borderBottomColor: MINADOS_BEVEL_DARK, p: `${gap * 2}px` }}>
+        {/* Header + grilla en un solo marco, como en el juego real
+            (pedido real: "ponele el header del buscaminas"). */}
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: headerHeight, mb: `${gap * 2}px` }}>
+          <MinadosLedScreen>
+            {"009".split("").map((d, i) => (
+              <Box key={i} sx={{ width: cell * 0.4, textAlign: "center", fontFamily: "monospace", fontWeight: 800, fontSize: cell * 0.55, color: "#ff3b3b" }}>
+                {d}
+              </Box>
+            ))}
+          </MinadosLedScreen>
+          <Box
+            sx={{
+              display: "flex", alignItems: "center", justifyContent: "center",
+              width: headerHeight, height: headerHeight, boxSizing: "border-box",
+              backgroundColor: MINADOS_HIDDEN,
+              border: "1px solid", borderTopColor: MINADOS_BEVEL_LIGHT, borderLeftColor: MINADOS_BEVEL_LIGHT,
+              borderRightColor: MINADOS_BEVEL_DARK, borderBottomColor: MINADOS_BEVEL_DARK,
+            }}
+          >
+            <MinadosSmileyIcon size={cell * 0.85} />
+          </Box>
+          <MinadosLedScreen>
+            {[0, 1, 2].map((i) => (
+              <MinadosHeartIcon key={i} size={cell * 0.45} filled />
+            ))}
+          </MinadosLedScreen>
+        </Box>
+
+        <Box sx={{ display: "flex", flexDirection: "column", gap: `${gap}px` }}>
+          {MINADOS_GRID.map((row, r) => (
+            <Box key={r} sx={{ display: "flex", gap: `${gap}px` }}>
+              {row.map((c, i) => (
+                <Box
+                  key={i}
+                  sx={{
+                    width: cell, height: cell,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    fontFamily: "monospace", fontWeight: 800, fontSize: cell * 0.5,
+                    backgroundColor:
+                      c.kind === "exploded" ? MINADOS_EXPLODED
+                      : c.kind === "found" ? MINADOS_FOUND
+                      : c.kind === "revealed" ? MINADOS_REVEALED
+                      : MINADOS_HIDDEN,
+                    color: c.value ? MINADOS_NUMBER_COLORS[c.value] : "transparent",
+                    boxShadow: c.kind === "hidden" ? "inset 1px 1px 0 rgba(255,255,255,0.5), inset -1px -1px 0 rgba(0,0,0,0.25)" : "inset 0 0 0 1px #ddd",
+                  }}
+                >
+                  {c.value}
+                  {c.kind === "found" && <MinadosFlagIcon size={cell * 0.6} />}
+                  {c.kind === "exploded" && <MinadosMineIcon size={cell * 0.65} />}
+                </Box>
+              ))}
+            </Box>
+          ))}
+        </Box>
+      </Box>
+
+      <Box sx={{ mb: "4px", display: "flex", gap: `${gap * 1.5}px` }}>
+        {["S", "O", "L"].map((letter, i) => (
+          <Box
+            key={i}
+            sx={{
+              width: cell * 0.9, height: cell * 1.05, borderRadius: "4px",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontWeight: 800, fontSize: cell * 0.5,
+              backgroundColor: "#fff", color: "#111827",
+              boxShadow: "inset 0 0 0 2px #1f2f64",
+            }}
+          >
+            {letter}
+          </Box>
+        ))}
       </Box>
     </Box>
   );

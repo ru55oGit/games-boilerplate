@@ -20,6 +20,7 @@ import {
   ViborealoPreview,
   EncastraloPreview,
   EmbocaloPreview,
+  MinadosPreview,
 } from "../components/GamePreviews";
 
 // es/en/pt — mismo alcance que el resto del hub (adFallbackCopy.ts,
@@ -64,6 +65,7 @@ const FEATURED_PRIORITY = [
   "Emojionado",
   "Tuttifrutalo",
   "Embocalo",
+  "Minados",
 ];
 
 // Índice del juego destacado, rotando una vez por semana. Es determinístico
@@ -183,6 +185,16 @@ function buildGames(scale: number, lang: SupportedLanguage): GameEntry[] {
       ),
       url: "https://embocalo.com?from=boludeando",
       preview: <EmbocaloPreview scale={scale} />,
+    },
+    {
+      name: "Minados",
+      description: d(
+        "Un buscaminas distinto: en vez de minas, se esconden letras. Encontrá las 4 pistas y adiviná la palabra final del día.",
+        "A different kind of minesweeper: instead of mines, letters are hidden. Find all 4 clues and guess today's final word.",
+        "Um campo minado diferente: em vez de minas, se escondem letras. Encontre as 4 pistas e adivinhe a palavra final do dia.",
+      ),
+      url: "https://minados.com?from=boludeando",
+      preview: <MinadosPreview scale={scale} />,
     },
   ];
 }
